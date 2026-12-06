@@ -248,7 +248,13 @@ html{background:var(--sheet);scroll-padding-top:var(--st)}body{font-family:syste
 .data-dialog .sync-choice b{color:var(--acc);font-size:14px}.data-dialog .sync-choice small{font-size:12px;color:var(--mute);font-weight:600;white-space:normal;overflow-wrap:anywhere}
 .data-dialog .sync-note{background:var(--soft);border-radius:12px;padding:10px;color:var(--mute);font-size:12px;line-height:1.45}
 .data-dialog button:disabled{opacity:.55;cursor:default}
-html.tg .data-dialog{padding-top:max(24px,calc(var(--st) + 8px));padding-bottom:max(16px,var(--nb));align-items:center}html.tg .data-dialog .dc{max-height:calc(100dvh - var(--st) - var(--nb) - 28px)!important}
+/* 4.5.2: modal-only safe area, without changing the main screen. */
+html.tg #dlg.data-dialog,html.tg #dlg.settings-dialog{--modal-top:max(24px,calc(var(--st) + 16px));--modal-bottom:max(16px,var(--nb));padding-top:var(--modal-top);padding-bottom:var(--modal-bottom);align-items:center;overflow:hidden}
+html.tg #dlg.data-dialog .dc,html.tg #dlg.settings-dialog .dc{max-height:calc(100vh - var(--modal-top) - var(--modal-bottom))!important;max-height:calc(100dvh - var(--modal-top) - var(--modal-bottom))!important;overflow-y:auto;min-width:0}
+html.settings-modal-open{overflow:hidden;overscroll-behavior:none}
+#dlg.settings-dialog,#dlg.data-dialog{overscroll-behavior:none}
+#dlg.settings-dialog .dc,#dlg.data-dialog .dc{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+
 </style></head>
 <body>
 <div id="app">
@@ -935,7 +941,7 @@ async function bkCopy(show){const c=bkCode();let ok=false;try{if(!show){await na
  if(ok){S.bk=today();save();toast('Код скопирован');return}
  const t=$('#bx');if(t){t.style.display='block';t.value=c;t.focus();t.setSelectionRange(0,c.length);try{ok=document.execCommand('copy')}catch(e){}if(ok){S.bk=today();save();toast('Код скопирован')}else toast('Нажми на поле, выбери «Выбрать всё» и скопируй код')}}
 function snd(){const a=$('#sfx'),m=$('#smu');if(a)a.classList.toggle('on',S.snd.fx);if(m)m.classList.toggle('on',S.snd.mus);const hv=$('#shp');if(hv)hv.classList.toggle('on',S.snd.hp!==false);document.querySelectorAll('[data-a="th"]').forEach(b=>b.classList.toggle('on',b.dataset.id===(S.theme||'auto')))}
-function setDlg(){const d=document.createElement('div');d.className='dlg';d.id='dlg';d.innerHTML=`<div class='dc' style='width:100%;max-width:360px;text-align:left'><h3 style='text-align:center'>Настройки</h3><div class='set'><div class='st'><span>${ic('sound')}Звуки</span><button class='sw' id='sfx' data-a='fx' aria-label='Звуки'><i></i></button></div><div class='st'><span>${ic('music')}Музыка</span><button class='sw' id='smu' data-a='mu' aria-label='Музыка'><i></i></button></div><div class='st' style='flex-direction:column;align-items:stretch;gap:8px'><span>${ic('theme')}Тема</span><div class='seg' style='margin:0;background:var(--bg)'><button data-a='th' data-id='auto'>Авто</button><button data-a='th' data-id='light'>Светлая</button><button data-a='th' data-id='dark'>Тёмная</button></div></div><div class='st'><span>${ic('vibe')}Вибрация</span><button class='sw' id='shp' data-a='hp' aria-label='Вибрация'><i></i></button></div><button class='st' data-a='dat' style='width:100%;text-align:left'><span>${ic('data')}Данные и перенос</span><span style='color:var(--mute);padding-right:8px'>›</span></button>${bioRow()}${CS.on?`<button class='st' data-a='csy' style='width:100%;text-align:left'><span>${ic('cloud')}Облако Telegram</span><span id='cst' style='color:var(--mute);font-size:13px;padding-right:8px'>${csTxt()}</span></button>`:''}</div><div class='dbtn' style='justify-content:center'><button class='ghost' data-a='dlg'>Закрыть</button></div></div>`;document.body.appendChild(d);snd()}
+function setDlg(){const d=document.createElement('div');d.className='dlg settings-dialog';d.id='dlg';d.innerHTML=`<div class='dc' style='width:100%;max-width:360px;text-align:left'><h3 style='text-align:center'>Настройки</h3><div class='set'><div class='st'><span>${ic('sound')}Звуки</span><button class='sw' id='sfx' data-a='fx' aria-label='Звуки'><i></i></button></div><div class='st'><span>${ic('music')}Музыка</span><button class='sw' id='smu' data-a='mu' aria-label='Музыка'><i></i></button></div><div class='st' style='flex-direction:column;align-items:stretch;gap:8px'><span>${ic('theme')}Тема</span><div class='seg' style='margin:0;background:var(--bg)'><button data-a='th' data-id='auto'>Авто</button><button data-a='th' data-id='light'>Светлая</button><button data-a='th' data-id='dark'>Тёмная</button></div></div><div class='st'><span>${ic('vibe')}Вибрация</span><button class='sw' id='shp' data-a='hp' aria-label='Вибрация'><i></i></button></div><button class='st' data-a='dat' style='width:100%;text-align:left'><span>${ic('data')}Данные и перенос</span><span style='color:var(--mute);padding-right:8px'>›</span></button>${bioRow()}${CS.on?`<button class='st' data-a='csy' style='width:100%;text-align:left'><span>${ic('cloud')}Облако Telegram</span><span id='cst' style='color:var(--mute);font-size:13px;padding-right:8px'>${csTxt()}</span></button>`:''}</div><div class='dbtn' style='justify-content:center'><button class='ghost' data-a='dlg'>Закрыть</button></div></div>`;document.body.appendChild(d);snd()}
 let rvW=0,rvM='h';
 const WDN=['понедельник','вторник','среда','четверг','пятница','суббота','воскресенье'],sm=a=>a.reduce((x,y)=>x+y,0);
 function subBar(o){const s=o.sub||[];if(!s.length)return '';const d=s.filter(x=>x.done).length;return `<div class='pbar sb'><u style='width:${d/s.length*100}%'></u></div><small>${d} из ${s.length} шагов</small>`}
@@ -961,7 +967,7 @@ try{document.fonts&&document.fonts.ready.then(()=>{navK='';post()})}catch(e){}
  nav.addEventListener('pointerup',end);nav.addEventListener('pointercancel',end);
  nav.addEventListener('click',e=>{if(Date.now()-sup<400){e.stopPropagation();e.preventDefault()}},true)})();
 (function(){const R=document.documentElement,isT=el=>el&&el.matches&&el.matches('textarea,[contenteditable="true"],input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=button]):not([type=submit]):not([type=color])');
- const kick=()=>{const y=window.scrollY,mx=Math.max(0,document.documentElement.scrollHeight-innerHeight);window.scrollTo(0,Math.min(y,mx)+(y>0?-1:1));requestAnimationFrame(()=>window.scrollTo(0,Math.min(y,mx)))};let nt=[];const nudge=()=>{nt.forEach(clearTimeout);nt=[0,120,320,650].map(t=>setTimeout(()=>{if(!isT(document.activeElement))kick()},t))};
+ const kick=()=>{if(document.querySelector("#dlg.settings-dialog,#dlg.data-dialog"))return;const y=window.scrollY,mx=Math.max(0,document.documentElement.scrollHeight-innerHeight);window.scrollTo(0,Math.min(y,mx)+(y>0?-1:1));requestAnimationFrame(()=>{if(!document.querySelector("#dlg.settings-dialog,#dlg.data-dialog"))window.scrollTo(0,Math.min(y,mx))})};let nt=[];const nudge=()=>{nt.forEach(clearTimeout);nt=[0,120,320,650].map(t=>setTimeout(()=>{if(!isT(document.activeElement))kick()},t))};
  const sync=()=>{if(isT(document.activeElement))R.classList.add('kb');else if(R.classList.contains('kb')){R.classList.remove('kb');nudge()}};
  document.addEventListener('focusin',e=>{if(isT(e.target))R.classList.add('kb')});
  document.addEventListener('focusout',()=>setTimeout(sync,80));
@@ -1106,7 +1112,7 @@ function dsRoutine(raw){const keys=[KEY+'-before-cloud0',KEY+'-before-cloud1'];c
 function dsSummary(d){return `${d.habits.length} привычек · ${d.tasks.length} задач · ${Math.floor(Number(d.coins)||0)} монет`}
 function dsDate(ts){return Number.isFinite(ts)&&ts>0?new Date(ts).toLocaleString('ru-RU'):'Дата неизвестна'}
 function dsCopies(){return [...dsArchives(),...['-safe0','-safe1','-before-cloud0','-before-cloud1'].map(s=>({key:KEY+s,...(dsUnwrap(dsGet(KEY+s))||{})})).filter(x=>x.data)].sort((a,b)=>b.at-a.at)}
-function dsPanel(){const p=CS.st==='err'||CS.st==='capacity'?null:CS.pending,copies=dsCopies(),busy=!!CS.busy;const disabled=busy?'disabled':'';return `<div class='ins' style='margin:10px 0'><small style='font-weight:800;color:var(--acc);overflow-wrap:anywhere'>Сборка 4.5.1 · Cloud Storage Fix</small><b>На устройстве: ${DS.blocked||loadErr?'запись остановлена':DS.ok?'сохранено':'ожидает записи'}</b><small>${CS.on?'Облако: '+esc(csTxt()):'Облако Telegram недоступно в браузере'}</small>${CS.on?`<button class='ghost' data-a='ds-sync' ${disabled}>${busy?'Проверка…':'Проверить синхронизацию'}</button>`:''}${CS.error?`<div class='sync-note'>${esc(CS.error)}</div>`:''}${CS.on?csDiag():''}${p?`<b>${p.damaged?'Проблема с облачной копией':'Нужно выбрать версию'}</b><div class='sync-note'>${p.damaged?'Не все облачные данные удалось проверить. Старые облачные ключи не удаляются.':'Данные различаются. Автоматическая перезапись остановлена.'} ${p.candidates.length?'Доступные исправные версии будут сохранены в архив.':'Исправной облачной версии для выбора нет.'} Проверь текущий прогресс и выбери нужную копию.</div>${!loadErr?`<button class='sync-choice' data-a='ds-choose' data-id='local' ${disabled}><b>Оставить текущую версию</b><small>${esc(dsSummary(S))}</small><small>${esc(dsDate(S.mt))}</small></button>`:''}${p.candidates.map((c,i)=>`<button class='sync-choice' data-a='ds-choose' data-id='${i}' ${disabled}><b>Восстановить из облака${p.candidates.length>1?' '+(i+1):''}</b><small>${esc(dsSummary(c.data))}</small><small>${esc(dsDate(c.meta.ts))}</small></button>`).join('')}`:''}</div><details id='ds-copies'><summary style='font-weight:800;margin:10px 0'>Резервные версии (${copies.length})</summary>${copies.map(c=>`<div style='padding:8px 0;border-bottom:1px solid var(--line)'><b>${esc(c.label||'Копия')}</b><div class='dh'>${esc(dsDate(c.at))} · ${esc(dsSummary(c.data))}</div><div class='dbtn' style='margin-top:5px'><button class='ghost' data-a='ds-export' data-id='${esc(c.key)}'>Экспорт</button><button class='ghost' data-a='ds-restore' data-id='${esc(c.key)}'>Восстановить</button>${c.key.includes('-archive-')?`<button class='ghost' data-a='ds-delete' data-id='${esc(c.key)}'>Удалить</button>`:''}</div></div>`).join('')||'<small>Пока нет сохранённых версий.</small>'}</details>`}
+function dsPanel(){const p=CS.st==='err'||CS.st==='capacity'?null:CS.pending,copies=dsCopies(),busy=!!CS.busy;const disabled=busy?'disabled':'';return `<div class='ins' style='margin:10px 0'><small style='font-weight:800;color:var(--acc);overflow-wrap:anywhere'>Сборка 4.5.2 · Modal Fix</small><b>На устройстве: ${DS.blocked||loadErr?'запись остановлена':DS.ok?'сохранено':'ожидает записи'}</b><small>${CS.on?'Облако: '+esc(csTxt()):'Облако Telegram недоступно в браузере'}</small>${CS.on?`<button class='ghost' data-a='ds-sync' ${disabled}>${busy?'Проверка…':'Проверить синхронизацию'}</button>`:''}${CS.error?`<div class='sync-note'>${esc(CS.error)}</div>`:''}${CS.on?csDiag():''}${p?`<b>${p.damaged?'Проблема с облачной копией':'Нужно выбрать версию'}</b><div class='sync-note'>${p.damaged?'Не все облачные данные удалось проверить. Старые облачные ключи не удаляются.':'Данные различаются. Автоматическая перезапись остановлена.'} ${p.candidates.length?'Доступные исправные версии будут сохранены в архив.':'Исправной облачной версии для выбора нет.'} Проверь текущий прогресс и выбери нужную копию.</div>${!loadErr?`<button class='sync-choice' data-a='ds-choose' data-id='local' ${disabled}><b>Оставить текущую версию</b><small>${esc(dsSummary(S))}</small><small>${esc(dsDate(S.mt))}</small></button>`:''}${p.candidates.map((c,i)=>`<button class='sync-choice' data-a='ds-choose' data-id='${i}' ${disabled}><b>Восстановить из облака${p.candidates.length>1?' '+(i+1):''}</b><small>${esc(dsSummary(c.data))}</small><small>${esc(dsDate(c.meta.ts))}</small></button>`).join('')}`:''}</div><details id='ds-copies'><summary style='font-weight:800;margin:10px 0'>Резервные версии (${copies.length})</summary>${copies.map(c=>`<div style='padding:8px 0;border-bottom:1px solid var(--line)'><b>${esc(c.label||'Копия')}</b><div class='dh'>${esc(dsDate(c.at))} · ${esc(dsSummary(c.data))}</div><div class='dbtn' style='margin-top:5px'><button class='ghost' data-a='ds-export' data-id='${esc(c.key)}'>Экспорт</button><button class='ghost' data-a='ds-restore' data-id='${esc(c.key)}'>Восстановить</button>${c.key.includes('-archive-')?`<button class='ghost' data-a='ds-delete' data-id='${esc(c.key)}'>Удалить</button>`:''}</div></div>`).join('')||'<small>Пока нет сохранённых версий.</small>'}</details>`}
 function dsRefresh(){const e=$('#ds-status');if(e){const open=Array.from(e.querySelectorAll('details')).map(x=>x.open);e.innerHTML=dsPanel();e.querySelectorAll('details').forEach((x,i)=>{x.open=!!open[i]})}}
 function dsRestore(key){const c=dsCopies().find(x=>x.key===key);if(!c||!confirm('Восстановить эту копию? Текущий прогресс будет сохранён отдельно.'))return;if(!loadErr&&!dsArchive(JSON.stringify(S),'Перед восстановлением')){toast('Сначала экспортируй текущий прогресс');return}if(DS.blocked){toast('Сначала закрой другие вкладки и перезапусти приложение');return}const base=S._hqSync;S=mig(c.data);S._hqSync=base;S.pt.run=false;loadErr=false;DS.hash='';CS.force=1;saveNow();dsRender();dsRefresh();toast(DS.ok?'Локальная копия восстановлена':'Копия открыта, но запись не удалась. Экспортируй данные.')}
 function dsDelete(key){if(!dsArchives().some(x=>x.key===key)||!confirm('Удалить эту резервную копию?'))return;try{localStorage.removeItem(key)}catch(e){}dsRefresh()}
@@ -1121,7 +1127,7 @@ const csBytes=s=>new TextEncoder().encode(s).length;
 // Bound encoded JSON string size, not just UTF-16 length. Preserve exact original text.
 function csChunks(s,limit=2400){const out=[];let part='',size=2;for(const c of s){const n=csBytes(JSON.stringify(c))-2;if(size+n>limit&&part){out.push(part);part='';size=2}part+=c;size+=n}if(part)out.push(part);return out}
 function csWriteKind(k){return k.startsWith('hq2_p_')?'тест':k.startsWith('hq2_m_')?'манифест':'фрагмент'}
-function csDiag(){return `<details class='sync-note'><summary>Диагностика облака · 4.5.1</summary><div>Последняя проверка: ${CS.t?esc(dsDate(CS.t)):'нет подтверждения'}</div>${(CS.log||[]).slice(-12).reverse().map(x=>`<div style='margin-top:6px'>${esc(csMethodName(x.m))}: ${esc(x.status)} · ${x.ms} мс${x.n?' · '+x.n+' ключ.':''}${x.extra?' · '+esc(x.extra):''}</div>`).join('')||'<div>Запросов пока нет.</div>'}${CS.integrity?`<div style='margin-top:6px'>Проверка структуры: ${esc(CS.integrity)}</div>`:''}</details>`}
+function csDiag(){return `<details class='sync-note'><summary>Диагностика облака · 4.5.2</summary><div>Последняя проверка: ${CS.t?esc(dsDate(CS.t)):'нет подтверждения'}</div>${(CS.log||[]).slice(-12).reverse().map(x=>`<div style='margin-top:6px'>${esc(csMethodName(x.m))}: ${esc(x.status)} · ${x.ms} мс${x.n?' · '+x.n+' ключ.':''}${x.extra?' · '+esc(x.extra):''}</div>`).join('')||'<div>Запросов пока нет.</div>'}${CS.integrity?`<div style='margin-top:6px'>Проверка структуры: ${esc(CS.integrity)}</div>`:''}</details>`}
 
 window.__tgHook=(t,d)=>{if(t==='custom_method_invoked'&&d&&CSP[d.req_id]){const p=CSP[d.req_id];delete CSP[d.req_id];clearTimeout(p.t);d.error?p.rej(d.error):p.res(d.result)}};
 function csRequest(method,params){return new Promise((res,rej)=>{let id;do{id='hq'+(++csRq).toString(36).padStart(4,'0').slice(-4)+Math.random().toString(36).slice(2).padEnd(10,'0').slice(0,10)}while(CSP[id]);const begin=Date.now(),n=params.keys?.length||(params.key?1:0);const finish=(err,val)=>{csLog(method,err?String(err.message||err).includes('timeout')?'тайм-аут':'ошибка':'ответ получен',Date.now()-begin,n,method==='saveStorageValue'?csWriteKind(params.key)+' · '+csBytes(params.value)+' Б UTF-8 · '+csBytes(JSON.stringify(params))+' Б JSON':'');if(err){const e=new Error(String(err.message||err));e.method=method;rej(e)}else res(val)};const wait=method==='saveStorageValue'?45000:30000;CSP[id]={res:v=>finish(null,v),rej:e=>finish(e),t:setTimeout(()=>{delete CSP[id];finish(Error('timeout'))},wait)};try{window.__tgPost('web_app_invoke_custom_method',{req_id:id,method,params})}catch(e){clearTimeout(CSP[id].t);delete CSP[id];finish(e)}})}
@@ -1216,6 +1222,44 @@ if(BIO.on){window.__tgPost('web_app_biometry_get_info');document.addEventListene
 
 function init(){try{preIc();load();DS.hash=dsHash(S);DS.bootHash=DS.hash;if(DS.exists&&!loadErr)dsSeedJournal(DS.raw);applyTheme();hud();snd();render();negUI();evalNeg();ach(Math.max(0,...S.habits.map(streak)));if(loadErr&&!$('#dlg')){brokenDlg();dsBanner()}if(DS.recovered){saveNow();toast('Восстановлена локальная резервная копия')}if(CS.on){if(loadErr){CS.rescue=1}csSync()}if(BIO.on&&bioIsOn()){lockShow();setTimeout(bioUnlock,350)}}catch(e){fatal(e)}}
 init();
+</script>
+<script>
+(function(){
+  const R=document.documentElement;
+  const current=()=>document.querySelector('#dlg.settings-dialog,#dlg.data-dialog');
+  const update=()=>R.classList.toggle('settings-modal-open',!!current());
+  // Dialogs are direct children of body. Batch replacements do not unlock the background.
+  new MutationObserver(update).observe(document.body,{childList:true});
+  update();
+  let lastY=null;
+  const start=e=>{lastY=e.touches.length===1?e.touches[0].clientY:null};
+  const end=()=>{lastY=null};
+  // iOS fallback: prevent scroll chaining even when overscroll-behavior is ignored.
+  function canScroll(target,overlay,dy){
+    if(!overlay.contains(target))return false;
+    for(let el=target;el&&el!==overlay;el=el.parentElement){
+      if(el.nodeType!==1)continue;
+      const style=getComputedStyle(el);
+      if(!/^(auto|scroll|overlay)$/.test(style.overflowY))continue;
+      const max=el.scrollHeight-el.clientHeight;
+      if(max>1&&((dy>0&&el.scrollTop<max-1)||(dy<0&&el.scrollTop>1)))return true;
+    }
+    return false;
+  }
+  document.addEventListener('touchstart',start,{passive:true,capture:true});
+  document.addEventListener('touchend',end,{passive:true,capture:true});
+  document.addEventListener('touchcancel',end,{passive:true,capture:true});
+  document.addEventListener('touchmove',e=>{
+    const overlay=current();
+    if(!overlay||e.touches.length!==1)return;
+    const y=e.touches[0].clientY,dy=lastY===null?0:lastY-y;lastY=y;
+    if(dy!==0&&!canScroll(e.target,overlay,dy)&&e.cancelable)e.preventDefault();
+  },{passive:false,capture:true});
+  document.addEventListener('wheel',e=>{
+    const overlay=current();
+    if(overlay&&e.deltaY!==0&&!canScroll(e.target,overlay,e.deltaY)&&e.cancelable)e.preventDefault();
+  },{passive:false,capture:true});
+})();
 </script>
 </body>
 </html>
